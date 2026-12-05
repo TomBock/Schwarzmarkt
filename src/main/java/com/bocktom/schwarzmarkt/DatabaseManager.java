@@ -357,7 +357,7 @@ public class DatabaseManager {
 						.setBytes(3, item.ownerUuid.toString().getBytes())
 						.setString(4, item.ownerName)
 						.setInt(5, item.amount) //minBid
-						.setInt(6, item.amount) // deposit
+						.setInt(6, item.deposit) // deposit
 						.executeQuery()) {
 
 					if(set.next()) {

@@ -119,6 +119,7 @@ public class DatabaseManager {
 		if(curVersion == DB_VERSION) {
 			plugin.getLogger().info("Database version is up to date");
 			ensureSchema();
+			repairPlayerAuctionDeposits();
 			return;
 		}
 		if(curVersion > DB_VERSION) {
@@ -140,6 +141,24 @@ public class DatabaseManager {
 		}
 
 		ensureSchema();
+		repairPlayerAuctionDeposits();
+	}
+
+	/**
+	 * Player auctions used to store the minimum bid as their deposit, so selling an item
+	 * paid the owner the minimum bid on top of the revenue. Auctions started before that
+	 * was fixed still carry the wrong value; this copies the deposit the owner really paid
+	 * over from the listing. Runs on every start and does nothing once all rows match.
+	 */
+	private void repairPlayerAuctionDeposits() {
+		try (Connection con = getConnection()) {
+			int repaired = new DBStatementBuilder(con, "sql/fix/repair_player_auction_deposits.sql").executeUpdate();
+			if(repaired > 0)
+				plugin.getLogger().warning("Corrected the deposit of " + repaired + " running player auction(s)");
+		} catch (SQLException | IOException e) {
+			plugin.getLogger().warning("Failed to repair player auction deposits: " + e.getMessage());
+			e.printStackTrace();
+		}
 	}
 
 	/**
